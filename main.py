@@ -795,6 +795,8 @@ async def handle_update(upd: dict):
                 return
 
             if not state.get("bot_beaten_all") and state["phase"] == "player_defend":
+                state["phase"] = "attack"
+                state["attacker"] = user_id
                 save_game(user_id, state)
                 text = game_status_text(state, user_id)
                 if inline_id:
