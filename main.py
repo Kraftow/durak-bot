@@ -546,9 +546,14 @@ async def handle_update(upd: dict):
                     "• Кто первый остался без карт — выиграл\n\n"
                     "⚠️ На бесплатном Render диск временный — игры не сохраняются между перезапусками."
                 )
-                status = game_status_text(state, user_id)
                 await tg("sendMessage", chat_id=chat_id, text=intro, parse_mode="Markdown")
-                await send_game_message(user_id, state, status)
+                state, bot_text = await do_bot_turn(state, user_id)
+                save_game(user_id, state)
+                status = game_status_text(state, user_id)
+                if state.get("game_over"):
+                    await send_game_message(user_id, state, status)
+                else:
+                    await send_game_message(user_id, state, bot_text)
             return
 
     cq = upd.get("callback_query")
